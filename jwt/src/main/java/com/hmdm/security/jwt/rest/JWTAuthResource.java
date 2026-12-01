@@ -31,6 +31,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import com.hmdm.persistence.CustomerDAO;
+import com.hmdm.persistence.domain.Settings;
+import dev.samstevens.totp.code.CodeVerifier;
+import dev.samstevens.totp.code.DefaultCodeGenerator;
+import dev.samstevens.totp.code.DefaultCodeVerifier;
+import dev.samstevens.totp.time.SystemTimeProvider;
 import com.hmdm.util.BackgroundTaskRunnerService;
 import com.hmdm.util.PasswordUtil;
 import org.slf4j.Logger;
@@ -67,6 +72,12 @@ public class JWTAuthResource {
      */
     private final Logger log = LoggerFactory.getLogger("JWTAuth");
 
+    /**
+     * <p>A verifier of 2FA codes, configured like the one in the twofactor plugin (SHA1, 6 digits, 30 s).</p>
+     */
+    private static final CodeVerifier CODE_VERIFIER =
+            new DefaultCodeVerifier(new DefaultCodeGenerator(), new SystemTimeProvider());
+
     private TokenProvider tokenProvider;
 
     private UnsecureDAO userDAO;
@@ -101,7 +112,8 @@ public class JWTAuthResource {
             description  = "Authenticates the client using provided credentials and responds with JWT token in case of " +
                     "success. The password field should contain the MD5 hash of the actual password. " +
                     "The returned JWT token must be included into 'Authorization' header for all " +
-                    "sub-sequent requests from the same client."
+                    "sub-sequent requests from the same client. " +
+                    "If two-factor authentication is enabled, the code field must contain the current 2FA code."
     )
     @ApiResponses({
             @ApiResponse(
@@ -143,6 +155,14 @@ public class JWTAuthResource {
                 userDAO.setUserLoginFailTime(user, System.currentTimeMillis());
                 Thread.sleep(1000);
                 return Response.status(Response.Status.UNAUTHORIZED).build();
+            } else if (!isTwoFactorPassed(userDAO.getSettings(user.getCustomerId()), user, credentials.getCode(),
+                    CODE_VERIFIER)) {
+                // The JWT grants full API access, so the second factor is checked before the token is issued.
+                // A wrong code counts as a failed login to slow down guessing
+                log.warn("JWT login of user {} rejected: two-factor code missing or invalid", user.getLogin());
+                userDAO.setUserLoginFailTime(user, System.currentTimeMillis());
+                Thread.sleep(1000);
+                return Response.status(Response.Status.UNAUTHORIZED).build();
             } else {
                 this.taskRunner.submitTask(() -> {
                     this.customerDAO.recordLastLoginTime(user.getCustomerId(), System.currentTimeMillis());
@@ -168,5 +188,26 @@ public class JWTAuthResource {
             log.error("Unexpected error when authenticating user", e);
             return Response.serverError().build();
         }
+    }
+
+    /**
+     * <p>Checks the second authentication factor. If two-factor authentication is enabled for the user's customer,
+     * the user must have the 2FA secret (set up in the web panel) and supply a valid code.</p>
+     *
+     * @param settings the settings of the user's customer (may be <code>null</code>).
+     * @param user the user being authenticated.
+     * @param code the code supplied by the client (may be <code>null</code>).
+     * @param verifier a TOTP code verifier.
+     * @return <code>true</code> if 2FA is disabled or the code is valid; <code>false</code> otherwise.
+     */
+    static boolean isTwoFactorPassed(Settings settings, User user, String code, CodeVerifier verifier) {
+        if (settings == null || !settings.isTwoFactor()) {
+            return true;
+        }
+        // 2FA isn't set up yet: it can only be set up in the web panel, which shows the QR code
+        if (user.getTwoFactorSecret() == null || code == null) {
+            return false;
+        }
+        return verifier.isValidCode(user.getTwoFactorSecret(), code.trim());
     }
 }

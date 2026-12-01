@@ -42,6 +42,12 @@
             <artifactId>common</artifactId>
             <version>0.1.0</version>
         </dependency>
+        <!-- TOTP verification of the 2FA code on login (same library and version as the twofactor plugin) -->
+        <dependency>
+            <groupId>dev.samstevens.totp</groupId>
+            <artifactId>totp</artifactId>
+            <version>1.7.1</version>
+        </dependency>
     </dependencies>
 
 </project>

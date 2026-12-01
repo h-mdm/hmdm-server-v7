@@ -153,6 +153,12 @@ public class UnsecureDAO {
         }
     }
 
+    public void setPasswordRecoveryTokenUnsecure(User user, String token, long ts) {
+        userMapper.setPasswordRecoveryToken(user.getId(), token, ts);
+        user.setPasswordResetToken(token);
+        user.setPasswordResetTime(ts);
+    }
+
     public void setUserNewPasswordUnsecure(User user ) {
         userMapper.setNewPassword(user);
     }

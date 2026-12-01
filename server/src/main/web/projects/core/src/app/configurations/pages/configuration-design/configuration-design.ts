@@ -50,6 +50,7 @@ export class ConfigurationDesign extends BaseComponent implements OnInit {
 
       if (config) {
         this.formGroup.patchValue(config, { emitEvent: false });
+        this.updateDesignControlsState();
       }
     });
   }
@@ -62,5 +63,27 @@ export class ConfigurationDesign extends BaseComponent implements OnInit {
     this.formGroup.valueChanges.pipe(this.untilDestroyed()).subscribe(() => {
       this.configurationDetailsFacadeService.setConfigurationDesign(this.formValue);
     });
+
+    // Lock or unlock the design fields when "Use default design settings" is toggled
+    this.formGroup.controls.useDefaultDesignSettings.valueChanges
+      .pipe(this.untilDestroyed())
+      .subscribe(() => this.updateDesignControlsState());
+  }
+
+  // Values are kept (not reset) so custom design is restored when the checkbox is cleared
+  private updateDesignControlsState(): void {
+    const useDefault = this.formGroup.controls.useDefaultDesignSettings.value;
+    const controls = this.formGroup.controls;
+
+    [
+      controls.backgroundColor,
+      controls.textColor,
+      controls.backgroundImageUrl,
+      controls.iconSize,
+      controls.desktopHeader,
+      controls.desktopHeaderTemplate,
+    ].forEach((control) =>
+      useDefault ? control.disable({ emitEvent: false }) : control.enable({ emitEvent: false }),
+    );
   }
 }

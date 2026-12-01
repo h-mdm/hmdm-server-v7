@@ -285,6 +285,10 @@ public class DeviceResource {
 
                 return Response.OK();
             }
+        } catch (SecurityException e) {
+            // Configuration of another customer, or a device outside of the user's groups
+            log.error("Rejected saving/creating device", e);
+            return Response.PERMISSION_DENIED();
         } catch (Exception e) {
             log.error("Unexpected error when saving/creating device", e);
             return Response.ERROR();

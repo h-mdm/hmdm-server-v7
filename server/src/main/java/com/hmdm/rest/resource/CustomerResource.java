@@ -231,6 +231,11 @@ public class CustomerResource {
     @Path("/{id}/edit")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getCustomerForUpdate(@PathParam("id") Integer id) {
+        // Customer details (incl. signupToken) are for super-admin only, like the other customer endpoints
+        if (!SecurityContext.get().isSuperAdmin()) {
+            log.warn("Failed to get customer #{} for update: the user must be super admin", id);
+            return Response.PERMISSION_DENIED();
+        }
         try {
             final Customer customer = this.customerDAO.findByIdForUpdate(id);
             return Response.OK(customer);

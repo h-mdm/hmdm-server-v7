@@ -1,0 +1,28 @@
+<hmdm-dialog-template [title]="('button.app.settings' | translate) + ': ' + device.number">
+  <div class="toolbar">
+    <hmdm-text-input
+      class="search"
+      [label]="'search.placeholder.application.setting' | translate"
+      [formControl]="searchControl"
+    ></hmdm-text-input>
+
+    <button matButton="filled" class="primary" (click)="onAddClick()">
+      <mat-icon>add</mat-icon>
+      {{ 'button.add' | translate }}
+    </button>
+  </div>
+
+  <hmdm-table [hmdmLoader]="isLoading()" [config]="tableConfig" [data]="tableData()"></hmdm-table>
+
+  <div class="actions" dialog-actions>
+    <button matButton class="primary" [disabled]="isSaving()" (click)="onNotifyClick()">
+      {{ 'button.notify.update' | translate }}
+    </button>
+
+    <hmdm-dialog-common-buttons
+      [isSaveDisabled]="isSaving() || isLoading()"
+      (save)="onSave()"
+      (cancel)="onCancel()"
+    ></hmdm-dialog-common-buttons>
+  </div>
+</hmdm-dialog-template>

@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialog } from 'hmdm-ui-kit';
 import { filter, take } from 'rxjs';
 import { DevicesService } from '../../entity/device/services/devices.service';
+import { DeviceAppSettingsDialog } from '../components/device-app-settings-dialog/device-app-settings-dialog';
 import { DevicesFormDialog } from '../components/devices-form-dialog/devices-form-dialog';
 import { TDevice } from '../types/device.type';
 import { DevicesFacadeService } from './devices-facade.service';
@@ -71,6 +72,15 @@ export class DevicesTableService {
         }
         this.deviceFacadeService.updateDevice(result, id, device.oldNumber ?? null);
       });
+  }
+
+  openAppSettingsDialog(device: TDevice): void {
+    this.dialog.open(DeviceAppSettingsDialog, {
+      data: device,
+      width: '1100px',
+      maxWidth: '95vw',
+      autoFocus: false,
+    });
   }
 
   openDeleteConfirmDialog(deviceId: TDevice): void {

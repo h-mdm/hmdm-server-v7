@@ -508,11 +508,17 @@ public interface ApplicationMapper {
             "LIMIT 1")
     Integer getPrecedingVersion(@Param("id") Integer applicationId);
 
-    @Update("UPDATE configurationApplications SET showIcon = #{showIcon}, remove = #{remove}, action = #{action} WHERE id = #{id}")
-    void updateApplicationConfigurationLink(ApplicationConfigurationLink link);
+    // The link ID comes from the client: only links to configurations of the specified customer are changed
+    @Update("UPDATE configurationApplications SET showIcon = #{link.showIcon}, remove = #{link.remove}, action = #{link.action} " +
+            "WHERE id = #{link.id} " +
+            "AND configurationId IN (SELECT id FROM configurations WHERE customerId = #{customerId})")
+    void updateApplicationConfigurationLink(@Param("link") ApplicationConfigurationLink link,
+                                            @Param("customerId") int customerId);
 
-    @Delete("DELETE FROM configurationApplications WHERE id = #{id}")
-    void deleteApplicationConfigurationLink(@Param("id") Integer linkId);
+    // The link ID comes from the client: only links to configurations of the specified customer are deleted
+    @Delete("DELETE FROM configurationApplications WHERE id = #{id} " +
+            "AND configurationId IN (SELECT id FROM configurations WHERE customerId = #{customerId})")
+    void deleteApplicationConfigurationLink(@Param("id") Integer linkId, @Param("customerId") int customerId);
 
     @Delete("DELETE FROM configurationApplications " +
             "WHERE configurationId = #{configurationId} " +

@@ -279,7 +279,7 @@ public class ApplicationDAO extends AbstractLinkedDAO<Application, ApplicationCo
      */
     @Transactional
     public void updateApplication(Application application) {
-        updateRecord(application, this.mapper::updateApplication, SecurityException::onApplicationAccessViolation);
+        updateRecord(application, this.mapper::findById, this.mapper::updateApplication, SecurityException::onApplicationAccessViolation);
     }
 
     /**
@@ -297,7 +297,7 @@ public class ApplicationDAO extends AbstractLinkedDAO<Application, ApplicationCo
             application.setPkg(dbDevice.getPkg());
             application.setVersion("0");
 
-            updateRecord(application, this.mapper::updateApplication, SecurityException::onApplicationAccessViolation);
+            updateRecord(application, this.mapper::findById, this.mapper::updateApplication, SecurityException::onApplicationAccessViolation);
         } else {
             throw SecurityException.onAnonymousAccess();
         }
@@ -312,6 +312,17 @@ public class ApplicationDAO extends AbstractLinkedDAO<Application, ApplicationCo
      */
     @Transactional
     public void updateApplicationVersion(ApplicationVersion applicationVersion) {
+        // The version is updated by its ID, so the stored version must belong to the submitted application;
+        // otherwise a version of another customer's application could be changed
+        final ApplicationVersion dbApplicationVersion = applicationVersion.getId() != null ?
+                this.mapper.findVersionById(applicationVersion.getId()) : null;
+        if (dbApplicationVersion == null || applicationVersion.getApplicationId() == null ||
+                !applicationVersion.getApplicationId().equals(dbApplicationVersion.getApplicationId())) {
+            throw SecurityException.onApplicationVersionAccessViolation(
+                    applicationVersion.getId() != null ? applicationVersion.getId() : 0);
+        }
+
+        // The application must belong to the current customer
         final Application application = getSingleRecord(
                 () -> this.mapper.findById(applicationVersion.getApplicationId()),
                 SecurityException::onApplicationAccessViolation
@@ -319,7 +330,6 @@ public class ApplicationDAO extends AbstractLinkedDAO<Application, ApplicationCo
         
         guardDuplicateAppVersion(application, applicationVersion);
 
-        final ApplicationVersion dbApplicationVersion = this.mapper.findVersionById(applicationVersion.getId());
         String existingUrl = dbApplicationVersion.getUrl();
         if (existingUrl != null && existingUrl.trim().isEmpty()) {
             existingUrl = null;
@@ -433,6 +443,8 @@ public class ApplicationDAO extends AbstractLinkedDAO<Application, ApplicationCo
 
     @Transactional
     public void updateApplicationConfigurations(LinkConfigurationsToAppRequest request) {
+        // Existing links are referenced by IDs from the client: restrict them to the current customer
+        final int customerId = SecurityContext.get().getCurrentUser().get().getCustomerId();
         final List<ApplicationConfigurationLink> activeLinks = request.getConfigurations()
                 .stream()
                 .filter(c -> c.getAction() == 1)
@@ -452,14 +464,14 @@ public class ApplicationDAO extends AbstractLinkedDAO<Application, ApplicationCo
                 .filter(c -> c.getId() != null && c.getAction() == 0)
                 .collect(Collectors.toList());
         deletedLinks.forEach(link -> {
-            this.mapper.deleteApplicationConfigurationLink(link.getId());
+            this.mapper.deleteApplicationConfigurationLink(link.getId(), customerId);
         });
 
         final List<ApplicationConfigurationLink> updatedLinks = request.getConfigurations()
                 .stream()
                 .filter(c -> c.getId() != null && c.getAction() > 0)
                 .collect(Collectors.toList());
-        updatedLinks.forEach(this.mapper::updateApplicationConfigurationLink);
+        updatedLinks.forEach(link -> this.mapper.updateApplicationConfigurationLink(link, customerId));
 
         final List<ApplicationConfigurationLink> newLinks = request.getConfigurations()
                 .stream()
@@ -477,6 +489,8 @@ public class ApplicationDAO extends AbstractLinkedDAO<Application, ApplicationCo
 
     @Transactional
     public void updateApplicationVersionConfigurations(LinkConfigurationsToAppVersionRequest request, User user) {
+        // Checked before anything changes: other versions are uninstalled from the requested configurations below
+        checkVersionConfigurationsAccess(request, user);
         final int applicationVersionId = request.getApplicationVersionId();
         this.removeApplicationConfigurationsByVersionId(applicationVersionId, user);
 
@@ -508,6 +522,39 @@ public class ApplicationDAO extends AbstractLinkedDAO<Application, ApplicationCo
         this.mapper.recheckConfigurationMainApplications(user.getCustomerId());
         this.mapper.recheckConfigurationContentApplications(user.getCustomerId());
         this.mapper.recheckConfigurationKioskModes(user.getCustomerId());
+    }
+
+    /**
+     * <p>Checks that the application version belongs to the current customer (or is common) and that every requested
+     * configuration is one of the configurations available to the user (own customer, limited to the user's
+     * configurations if the access is restricted).</p>
+     *
+     * @throws SecurityException if the version or any of the configurations is not accessible.
+     */
+    void checkVersionConfigurationsAccess(LinkConfigurationsToAppVersionRequest request, User user) {
+        final int applicationVersionId = request.getApplicationVersionId();
+        final ApplicationVersion applicationVersion = findApplicationVersionById(applicationVersionId);
+        final Application application = applicationVersion != null ?
+                this.mapper.findById(applicationVersion.getApplicationId()) : null;
+        if (application == null) {
+            throw SecurityException.onApplicationVersionAccessViolation(applicationVersionId);
+        }
+        if (!application.isCommon() && application.getCustomerId() != user.getCustomerId()) {
+            throw SecurityException.onApplicationAccessViolation(application);
+        }
+        if (request.getConfigurations() == null) {
+            return;
+        }
+        final Set<Integer> allowedConfigurationIds = this.mapper.getApplicationVersionConfigurationsWithCandidates(
+                        user.getCustomerId(), user.getId(), application.getId(), applicationVersionId)
+                .stream()
+                .map(ApplicationVersionConfigurationLink::getConfigurationId)
+                .collect(Collectors.toSet());
+        for (ApplicationVersionConfigurationLink link : request.getConfigurations()) {
+            if (!allowedConfigurationIds.contains(link.getConfigurationId())) {
+                throw SecurityException.onConfigurationAccessViolation(link.getConfigurationId());
+            }
+        }
     }
 
     public void removeApplicationConfigurationsByVersionId(Integer applicationVersionId, User user) {
@@ -921,6 +968,15 @@ public class ApplicationDAO extends AbstractLinkedDAO<Application, ApplicationCo
             }
 
             final Application dbApplication = this.mapper.findById(dbApplicationVersion.getApplicationId());
+            // A version of another customer's application can't be deleted (common apps are checked above,
+            // super-admin excepted as in AbstractDAO.updateRecord)
+            if (!dbApplicationVersion.isCommonApplication() &&
+                    SecurityContext.get().getCurrentUser()
+                            .map(u -> !u.isSuperAdmin() &&
+                                    (dbApplication == null || dbApplication.getCustomerId() != u.getCustomerId()))
+                            .orElse(true)) {
+                throw SecurityException.onApplicationVersionAccessViolation(id);
+            }
             boolean used = this.mapper.isApplicationVersionUsedInConfigurations(id);
             if (used) {
                 throw new ApplicationReferenceExistsException(id, "configurations");
@@ -983,6 +1039,18 @@ public class ApplicationDAO extends AbstractLinkedDAO<Application, ApplicationCo
     @Transactional
     public int insertApplicationVersion(ApplicationVersion applicationVersion) {
         log.debug("Entering #insertApplicationVersion: application = {}", applicationVersion);
+
+        // A version may be added only to an application of the current customer (common applications are checked
+        // below: super-admin only)
+        if (applicationVersion.getApplicationId() != null && !SecurityContext.get().isSuperAdmin()) {
+            final Application targetApplication = findById(applicationVersion.getApplicationId());
+            if (targetApplication != null && !targetApplication.isCommonApplication() &&
+                    SecurityContext.get().getCurrentCustomerId()
+                            .map(customerId -> customerId != targetApplication.getCustomerId())
+                            .orElse(true)) {
+                throw SecurityException.onApplicationAccessViolation(targetApplication);
+            }
+        }
 
         // If an APK-file was set for new app then make the file available in Files area and parse the app parameters
         // from it (package ID, version)

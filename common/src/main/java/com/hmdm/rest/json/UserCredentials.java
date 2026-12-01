@@ -61,6 +61,19 @@ public class UserCredentials implements Serializable {
         this.password = password;
     }
 
+    // Used by the JWT login only: the web panel login verifies the code in a separate step
+    @Schema(description = "A two-factor authentication code (TOTP). Required by the JWT login if two-factor " +
+            "authentication is enabled")
+    private String code;
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
     @Deprecated
     public String getEmail() {
         return this.email;

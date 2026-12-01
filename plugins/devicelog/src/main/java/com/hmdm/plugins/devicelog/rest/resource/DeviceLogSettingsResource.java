@@ -209,6 +209,10 @@ public class DeviceLogSettingsResource {
             notifyRuleDevices(rule);
 
             return Response.OK();
+        } catch (SecurityException e) {
+            // Another customer's rule
+            log.error("Prohibited to update device log plugin settings rule by current user", e);
+            return Response.PERMISSION_DENIED();
         } catch (Exception e) {
             log.error("Failed to create or update device log plugin settings rule", e);
             return Response.INTERNAL_ERROR();
