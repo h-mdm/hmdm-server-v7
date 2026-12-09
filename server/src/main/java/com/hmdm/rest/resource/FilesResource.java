@@ -58,6 +58,7 @@ import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -633,6 +634,19 @@ public class FilesResource {
                     result.setExists(version != null && (!version.isSplit() || !StringUtil.isEmpty(version.getUrlArm64())));
                 }
 
+                // #29561: saving the version replaces a file with the same name, which breaks another version
+                // using it (e.g. a rollback). Replacing is allowed only for the file of the same package and version
+                // (re-upload of a broken file)
+                Customer customer = customerDAO.findById(SecurityContext.get().getCurrentCustomerId().get());
+                String customerDir = customer.getFilesDir() != null ? customer.getFilesDir() : "";
+                File existingFile = new File(new File(this.filesDirectory, customerDir), adjustedFileName);
+                if (existingFile.exists() && !isVersionFile(version, adjustedFileName)) {
+                    uploadFile.delete();
+                    logger.warn("APK file {} already exists and does not belong to {} version {}",
+                            adjustedFileName, apkFileDetails.getPkg(), apkFileDetails.getVersion());
+                    return Response.ERROR("error.file.name.used");
+                }
+
                 final List<Application> dbAppsByPkg = this.applicationDAO.findByPackageId(apkFileDetails.getPkg());
                 if (!dbAppsByPkg.isEmpty()) {
                     final Application dbApp = dbAppsByPkg.get(0);
@@ -656,6 +670,16 @@ public class FilesResource {
             logger.error("Unexpected error when handling file upload", e);
             return Response.ERROR();
         }
+    }
+
+    // Checks whether the file (by name) is referenced by any URL of the application version (#29561)
+    private static boolean isVersionFile(ApplicationVersion version, String fileName) {
+        if (version == null) {
+            return false;
+        }
+        String suffix = "/" + fileName;
+        return Stream.of(version.getUrl(), version.getUrlArmeabi(), version.getUrlArm64())
+                .anyMatch(url -> url != null && url.endsWith(suffix));
     }
 
     // =================================================================================================================

@@ -159,7 +159,6 @@
   "button.apply": "Apply",
   "button.gps.on": "Enable GPS",
   "button.wifi.on": "Enable Wi-Fi",
-  "button.notify.update": "Notify on update",
   "button.app.settings": "Application settings",
   "button.ok": "OK",
   "button.help": "Help",
@@ -231,6 +230,7 @@
   "error.icon.empty.name": "Enter the name of the icon",
   "error.icon.empty.file": "Upload icon file",
   "error.application.version.pkg.mismatch": "Package ID of the file ({{actual}}) does not correspond to the application ({{expected}})",
+  "error.file.name.used": "A file with this name is already used by another application version. Rename the file and upload it again",
   "error.empty.user": "Select a user",
   "error.empty.user.name": "Fill in the username",
   "error.empty.user.login": "Fill in the user login",
@@ -343,7 +343,6 @@
   "success.operation.completed": "Operation completed successfully",
   "success.plugins.disabled": "Settings saved successfully",
   "success.config.update.notification": "Configuration update command has been sent to devices",
-  "success.config.update.device.app.settings.notification": "The command to update application settings has been sent to the device.",
 
   "form.icon.title": "Icon",
   "form.icon.name": "Name",

@@ -411,7 +411,7 @@ public class DeviceResource {
     // =================================================================================================================
     @Operation(
             summary = "Save device application settings",
-            description = "Save application settings set at device level"
+            description = "Save application settings set at device level and notify the device"
     )
     @POST
     @Path("/{id}/applicationSettings")
@@ -429,6 +429,8 @@ public class DeviceResource {
         }
         try {
             this.deviceDAO.saveDeviceApplicationSettings(id, applicationSettings);
+            // Let the device reload its configuration with the new settings
+            this.pushService.notifyDeviceOnSettingUpdate(id);
             return Response.OK();
         } catch (Exception e) {
             log.error("Failed to save the application settings for device #{}", id, e);

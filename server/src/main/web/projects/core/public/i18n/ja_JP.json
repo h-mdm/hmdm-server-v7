@@ -153,7 +153,6 @@
   "button.apply": "適用",
   "button.gps.on": "GPSを有効にする",
   "button.wifi.on": "Wi-Fiを有効にする",
-  "button.notify.update": "更新時に通知",
   "button.app.settings": "アプリケーション設定",
   "button.ok": "OK",
   "button.help": "ヘルプ",
@@ -225,6 +224,7 @@
   "error.icon.empty.name": "アイコンの名前を入力してください",
   "error.icon.empty.file": "アイコンファイルをアップロード",
   "error.application.version.pkg.mismatch": "ファイルのパッケージ ID ({{actual}}) がアプリケーション ({{expected}}) に対応していません",
+  "error.file.name.used": "この名前のファイルは別のアプリケーションバージョンで既に使用されています。ファイル名を変更して再度アップロードしてください",
   "error.empty.user": "ユーザーを選択してください",
   "error.empty.user.name": "ユーザー名を入力してください",
   "error.empty.user.login": "ログイン情報を入力してください",
@@ -337,7 +337,6 @@
   "success.operation.completed": "操作は正常に完了しました",
   "success.plugins.disabled": "設定が正常に保存されました",
   "success.config.update.notification": "構成更新コマンドがデバイスに送信されました",
-  "success.config.update.device.app.settings.notification": "アプリケーション設定を更新するコマンドがデバイスに送信されました。",
 
   "form.icon.title": "アイコン",
   "form.icon.name": "名前",

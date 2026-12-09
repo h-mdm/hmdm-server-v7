@@ -100,17 +100,6 @@ export class DeviceAppSettingsDialog extends DialogBase implements OnInit {
     this.openSettingDialog();
   }
 
-  onNotifyClick(): void {
-    this.devicesService
-      .notifyOnApplicationSettingsUpdate(this.device.id!)
-      .pipe(take(1))
-      .subscribe((response) => {
-        if (response.status === 'OK') {
-          this.snackBarService.success('success.config.update.device.app.settings.notification');
-        }
-      });
-  }
-
   override onSave(): void {
     this.isSaving.set(true);
     this.devicesService

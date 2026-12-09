@@ -73,11 +73,4 @@ export class DevicesService {
       settings,
     );
   }
-
-  notifyOnApplicationSettingsUpdate(id: number): Observable<THttpResponse<null>> {
-    return this.httpClient.post<THttpResponse<null>>(
-      `rest/private/devices/${id}/applicationSettings/notify`,
-      {},
-    );
-  }
 }

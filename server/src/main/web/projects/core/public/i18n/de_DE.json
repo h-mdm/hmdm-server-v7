@@ -153,7 +153,6 @@
   "button.apply": "Anwenden",
   "button.gps.on": "GPS aktivieren",
   "button.wifi.on": "WLAN aktivieren",
-  "button.notify.update": "Bei Aktualisierung benachrichtigen",
   "button.app.settings": "Anwendungseinstellungen",
   "button.ok": "OK",
   "button.help": "Hilfe",
@@ -225,6 +224,7 @@
   "error.icon.empty.name": "Namen des Symbols eingeben",
   "error.icon.empty.file": "Symbol-Datei hochladen",
   "error.application.version.pkg.mismatch": "Die Paket-ID der Datei ({{actual}}) entspricht nicht der Anwendung ({{expected}}).",
+  "error.file.name.used": "Eine Datei mit diesem Namen wird bereits von einer anderen Anwendungsversion verwendet. Benennen Sie die Datei um und laden Sie sie erneut hoch",
   "error.empty.user": "Wählen Sie einen Benutzer",
   "error.empty.user.name": "Geben Sie den Benutzernamen ein",
   "error.empty.user.login": "Füllen Sie das Benutzer-Login aus",
@@ -337,7 +337,6 @@
   "success.operation.completed": "Operation erfolgreich abgeschlossen",
   "success.plugins.disabled": "Einstellungen erfolgreich gespeichert",
   "success.config.update.notification": "Konfigurationsaktualisierungsbefehl wurde an Geräte gesendet",
-  "success.config.update.device.app.settings.notification": "Der Befehl zum Aktualisieren der Anwendungseinstellungen wurde an das Gerät gesendet.",
 
   "form.icon.title": "Symbol",
   "form.icon.name": "Name",

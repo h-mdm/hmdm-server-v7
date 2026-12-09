@@ -153,7 +153,6 @@
   "button.apply": "Применить",
   "button.gps.on": "Включить GPS",
   "button.wifi.on": "Включить Wi-Fi",
-  "button.notify.update": "Уведомить об обновлении",
   "button.app.settings": "Настройки приложений",
   "button.ok": "OK",
   "button.help": "Помощь",
@@ -225,6 +224,7 @@
   "error.icon.empty.name": "Введите название иконки",
   "error.icon.empty.file": "Загрузите файл иконки",
   "error.application.version.pkg.mismatch": "ID пакета файла ({{actual}}) не соответствует приложению ({{expected}})",
+  "error.file.name.used": "Файл с таким именем уже используется другой версией приложения. Переименуйте файл и загрузите его снова",
   "error.empty.user": "Выберите пользователя",
   "error.empty.user.name": "Заполните имя пользователя",
   "error.empty.user.login": "Заполните login пользователя",
@@ -337,7 +337,6 @@
   "success.operation.completed": "Операция завершена успешно",
   "success.plugins.disabled": "Настройки сохранены успешно",
   "success.config.update.notification": "Команда обновления конфигурации отправлена на устройства",
-  "success.config.update.device.app.settings.notification": "Команда обновления настроек приложений отправлена на устройство",
 
   "form.icon.title": "Иконка",
   "form.icon.name": "Название",

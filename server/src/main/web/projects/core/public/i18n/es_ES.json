@@ -153,7 +153,6 @@
   "button.apply": "Aplicar",
   "button.gps.on": "Activar GPS",
   "button.wifi.on": "Activar Wi-Fi",
-  "button.notify.update": "Notificar en Actualizacion",
   "button.app.settings": "Configuración de la Aplicacion",
   "button.ok": "OK",
   "button.help": "Ayuda",
@@ -225,6 +224,7 @@
   "error.icon.empty.name": "Ingrese el nombre del icono",
   "error.icon.empty.file": "Subir icono",
   "error.application.version.pkg.mismatch": "La ID del paquete ({{actual}}), no corresponde a la aplicacion ({{expected}})",
+  "error.file.name.used": "Un archivo con este nombre ya está siendo usado por otra versión de la aplicación. Cambie el nombre del archivo y vuelva a subirlo",
   "error.empty.user": "Seleccione usuario",
   "error.empty.user.name": "Ingrese el nombre de usuario",
   "error.empty.user.login": "Ingrese el usuario para ingreso",
@@ -337,7 +337,6 @@
   "success.operation.completed": "Operacion completada satisfactoriamente",
   "success.plugins.disabled": "Configuración guardada satisfactoriamente",
   "success.config.update.notification": "La actualizacion de configuración fue enviada a los dispositivos.",
-  "success.config.update.device.app.settings.notification": "La actualizacion de configuración fue enviada al dispositivo",
 
   "form.icon.title": "Icono",
   "form.icon.name": "Nombre",

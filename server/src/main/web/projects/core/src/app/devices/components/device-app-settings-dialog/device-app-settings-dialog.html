@@ -5,24 +5,19 @@
       [label]="'search.placeholder.application.setting' | translate"
       [formControl]="searchControl"
     ></hmdm-text-input>
-
     <button matButton="filled" class="primary" (click)="onAddClick()">
       <mat-icon>add</mat-icon>
       {{ 'button.add' | translate }}
     </button>
   </div>
-
-  <hmdm-table [hmdmLoader]="isLoading()" [config]="tableConfig" [data]="tableData()"></hmdm-table>
-
-  <div class="actions" dialog-actions>
-    <button matButton class="primary" [disabled]="isSaving()" (click)="onNotifyClick()">
-      {{ 'button.notify.update' | translate }}
-    </button>
-
-    <hmdm-dialog-common-buttons
-      [isSaveDisabled]="isSaving() || isLoading()"
-      (save)="onSave()"
-      (cancel)="onCancel()"
-    ></hmdm-dialog-common-buttons>
+  <!-- Only the settings table scrolls, the toolbar stays in place -->
+  <div class="settings">
+    <hmdm-table [hmdmLoader]="isLoading()" [config]="tableConfig" [data]="tableData()"></hmdm-table>
   </div>
+  <hmdm-dialog-common-buttons
+    dialog-actions
+    [isSaveDisabled]="isSaving() || isLoading()"
+    (save)="onSave()"
+    (cancel)="onCancel()"
+  ></hmdm-dialog-common-buttons>
 </hmdm-dialog-template>

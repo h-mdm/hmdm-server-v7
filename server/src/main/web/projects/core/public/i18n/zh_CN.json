@@ -153,7 +153,6 @@
   "button.apply": "套用",
   "button.gps.on": "启用GPS",
   "button.wifi.on": "启用Wi-Fi",
-  "button.notify.update": "更新通知",
   "button.app.settings": "应用程式设置",
   "button.ok": "OK",
   "button.help": "查询",
@@ -225,6 +224,7 @@
   "error.icon.empty.name": "输入图示名称",
   "error.icon.empty.file": "上传图示文档",
   "error.application.version.pkg.mismatch": "文档（{{actual}}）的程序包ID与应用程式（{{expected}}）不对应",
+  "error.file.name.used": "此名称的文件已被另一个应用程序版本使用。请重命名文件后重新上传",
   "error.empty.user": "选择用户",
   "error.empty.user.name": "填写用户名",
   "error.empty.user.login": "填写用户登录名",
@@ -337,7 +337,6 @@
   "success.operation.completed": "操作成功完成",
   "success.plugins.disabled": "设置已成功储存",
   "success.config.update.notification": "配置更新命令已发送到设备",
-  "success.config.update.device.app.settings.notification": "更新应用程式设置的命令已发送到设备。",
 
   "form.icon.title": "图示",
   "form.icon.name": "名称",

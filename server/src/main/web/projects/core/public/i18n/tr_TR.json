@@ -153,7 +153,6 @@
   "button.apply": "Uygula",
   "button.gps.on": "GPS'i Etkinleştir",
   "button.wifi.on": "Wi-Fi'yi Etkinleştir",
-  "button.notify.update": "Güncellemede bildir",
   "button.app.settings": "Uygulama ayarları",
   "button.ok": "Tamam",
   "button.help": "Yardım",
@@ -225,6 +224,7 @@
   "error.icon.empty.name": "Simgenin adını girin",
   "error.icon.empty.file": "Simge dosyasını yükle",
   "error.application.version.pkg.mismatch": "Dosyanın paket kimliği ({{actual}}) uygulamaya ({{expected}}) uymuyor",
+  "error.file.name.used": "Bu ada sahip bir dosya zaten başka bir uygulama sürümü tarafından kullanılıyor. Dosyayı yeniden adlandırıp tekrar yükleyin",
   "error.empty.user": "Bir kullanıcı seçin",
   "error.empty.user.name": "Kullanıcı adını girin",
   "error.empty.user.login": "Kullanıcı oturum açma bilgilerini girin",
@@ -337,7 +337,6 @@
   "success.operation.completed": "İşlem başarıyla tamamlandı",
   "success.plugins.disabled": "Ayarlar başarıyla kaydedildi",
   "success.config.update.notification": "Yapılandırma güncelleme komutu cihazlara gönderildi",
-  "success.config.update.device.app.settings.notification": "Uygulama ayarlarını güncelleme komutu cihaza gönderildi.",
 
   "form.icon.title": "Simge",
   "form.icon.name": "Ad",
