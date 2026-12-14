@@ -60,6 +60,12 @@
         formControlName="kioskExit"
         [label]="'form.configuration.settings.mdm.kiosk.exit' | translate"
       ></hmdm-checkbox>
+
+      <!-- Keep the screen always on in kiosk mode (restored from v5) -->
+      <hmdm-checkbox
+        formControlName="kioskScreenOn"
+        [label]="'form.configuration.settings.mdm.kiosk.screen' | translate"
+      ></hmdm-checkbox>
     </div>
   }
 

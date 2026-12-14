@@ -39,6 +39,8 @@ public class SpaFilter implements Filter {
         boolean passThrough = path.startsWith("/rest/") ||
                 path.startsWith("/ws/") ||
                 path.matches(".*\\.[a-zA-Z0-9]+$") ||
+                // REST API docs (Swagger UI): served as static files, Tomcat adds index.html
+                path.equals("/api-docs") || path.startsWith("/api-docs/") ||
                 path.matches("^/plugins/[a-zA-Z0-9_]*/rest/.*");
 
         // The front-end is built with <base href="/">, which only works at the server root.

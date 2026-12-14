@@ -76,19 +76,23 @@ export class ConfigurationAppsFacadeService {
       value: app.id,
     })),
   );
+  // Main and content app options: only apps installed or permitted in the configuration
+  // (system apps included), as the server drops any other main or content app on save.
+  // An app may appear several times, but only one entry carries usedVersionId
   applicationsVersionIdOptions = computed(() => {
-    // Prefer the version used in the current configuration over the latest one.
-    // An app may appear several times, but only one entry carries usedVersionId,
-    // so skip the null entries to keep them from overwriting it in the map
-    const configVersions = new Map(
-      this._applications()
-        .filter((app) => app.usedVersionId != null)
-        .map((app) => [app.id, app.usedVersionId]),
-    );
+    const versions = new Map<number, { app: TApplicationDTO; versionId: number }>();
 
-    return this._allApplications().map((app) => ({
+    this._applications()
+      .filter((app) => app.action === APP_ACTION.ALLOW)
+      .forEach((app) => {
+        if (app.usedVersionId != null || !versions.has(app.id)) {
+          versions.set(app.id, { app, versionId: app.usedVersionId ?? app.latestVersion });
+        }
+      });
+
+    return [...versions.values()].map(({ app, versionId }) => ({
       viewValue: app.pkg ? `${app.name} (${app.pkg})` : app.name,
-      value: configVersions.get(app.id) ?? app.usedVersionId,
+      value: versionId,
     }));
   });
 
