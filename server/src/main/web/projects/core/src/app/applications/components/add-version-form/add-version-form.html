@@ -23,6 +23,8 @@
     [label]="'form.application.file' | translate"
   ></hmdm-file-input>
 
+  <core-upload-status [status]="uploadStatus()" [progress]="uploadProgress()"></core-upload-status>
+
   <hmdm-checkbox
     formControlName="autoUpdate"
     [label]="'form.application.auto.update' | translate"

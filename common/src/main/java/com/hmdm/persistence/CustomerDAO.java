@@ -223,6 +223,9 @@ public class CustomerDAO {
                 customerSettings.setDesktopHeader(masterSettings.getDesktopHeader());
                 customerSettings.setDesktopHeaderTemplate(masterSettings.getDesktopHeaderTemplate());
                 customerSettings.setIconSize(masterSettings.getIconSize());
+                customerSettings.setIconSizeCustom(masterSettings.getIconSizeCustom());
+                customerSettings.setFontSize(masterSettings.getFontSize());
+                customerSettings.setFontSizeCustom(masterSettings.getFontSizeCustom());
                 customerSettings.setTextColor(masterSettings.getTextColor());
                 customerSettings.setCustomerId(customer.getId());
 

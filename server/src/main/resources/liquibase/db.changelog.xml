@@ -2699,4 +2699,24 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="15.12.26-12:00" author="max77" context="common">
+        <comment>Custom icon size and font size in design settings</comment>
+        <sql>
+            ALTER TABLE settings ADD COLUMN iconSizeCustom INT;
+            ALTER TABLE settings ADD COLUMN fontSize TEXT NOT NULL DEFAULT 'SMALL';
+            ALTER TABLE settings ADD COLUMN fontSizeCustom INT;
+            ALTER TABLE configurations ADD COLUMN iconSizeCustom INT;
+            ALTER TABLE configurations ADD COLUMN fontSize TEXT NOT NULL DEFAULT 'SMALL';
+            ALTER TABLE configurations ADD COLUMN fontSizeCustom INT;
+        </sql>
+        <rollback>
+            ALTER TABLE configurations DROP COLUMN fontSizeCustom;
+            ALTER TABLE configurations DROP COLUMN fontSize;
+            ALTER TABLE configurations DROP COLUMN iconSizeCustom;
+            ALTER TABLE settings DROP COLUMN fontSizeCustom;
+            ALTER TABLE settings DROP COLUMN fontSize;
+            ALTER TABLE settings DROP COLUMN iconSizeCustom;
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

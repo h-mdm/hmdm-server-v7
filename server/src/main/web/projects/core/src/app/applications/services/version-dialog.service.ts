@@ -25,9 +25,15 @@ export class VersionDialogService {
       })
       .afterClosed()
       .pipe(take(1), filter(Boolean))
-      .subscribe(() => {
+      .subscribe((result: { version: TVersionDTO; autoUpdate: boolean }) => {
         this.versionFacadeService.initLast();
         this.applicationFacadeService.markForReload();
+        // As in v5: always let the user choose configurations for the new version;
+        // "Auto update" pre-selects "Install" where the application is installed
+        this.openConfigurationDialog(
+          result.version.id,
+          result.autoUpdate ? applicationId : undefined,
+        );
       });
   }
 
@@ -74,9 +80,10 @@ export class VersionDialogService {
       });
   }
 
-  openConfigurationDialog(versionId: number): void {
+  // autoUpdateFromApplicationId: copy "Install" from the application's current configuration links
+  openConfigurationDialog(versionId: number, autoUpdateFromApplicationId?: number): void {
     this.dialog
-      .open(ApplicationConfigDialog, { data: { versionId } })
+      .open(ApplicationConfigDialog, { data: { versionId, autoUpdateFromApplicationId } })
       .afterClosed()
       .pipe(take(1), filter(Boolean))
       .subscribe(() => {

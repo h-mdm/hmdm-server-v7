@@ -72,6 +72,9 @@ export type TConfigurationDTO = {
   textColor: string | null;
   backgroundImageUrl: string | null;
   iconSize: string | null;
+  iconSizeCustom: number | null;
+  fontSize: string | null;
+  fontSizeCustom: number | null;
   desktopHeader: string | null;
   desktopHeaderTemplate: string | null;
   displayStatus: boolean;

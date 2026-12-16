@@ -33,7 +33,8 @@ export class ConfigurationDesign extends BaseComponent implements OnInit {
   private readonly configurationDetailsFacadeService = inject(ConfigurationDetailsFacadeService);
   private readonly desktopOptionsService = inject(DesktopOptionsService);
 
-  iconSizeOptions = ICON_SIZE_OPTIONS;
+  // Icon and font sizes have the same options
+  sizeOptions = ICON_SIZE_OPTIONS;
   desktopOptions = this.desktopOptionsService.desktopOptions;
   orientationOptions = ORIENTATION_OPTIONS;
   formGroup = this.configurationDesignFormConfig.getFormGroup();
@@ -80,6 +81,9 @@ export class ConfigurationDesign extends BaseComponent implements OnInit {
       controls.textColor,
       controls.backgroundImageUrl,
       controls.iconSize,
+      controls.iconSizeCustom,
+      controls.fontSize,
+      controls.fontSizeCustom,
       controls.desktopHeader,
       controls.desktopHeaderTemplate,
     ].forEach((control) =>

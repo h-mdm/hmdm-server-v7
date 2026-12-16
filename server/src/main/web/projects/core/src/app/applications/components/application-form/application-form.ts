@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   input,
   InputSignal,
   OnInit,
@@ -48,6 +49,9 @@ export class ApplicationForm extends BaseComponent implements OnInit {
   private readonly webPageForm = viewChild(WebPageForm);
   private readonly systemActionForm = viewChild(SystemActionForm);
   private readonly iconForm = viewChild(ApplicationIconForm);
+
+  // APK upload not finished; only the 'app' type has an upload
+  uploadPending = computed(() => this.apkForm()?.uploadPending() ?? false);
 
   initialValue: InputSignal<TApplicationDTO | null> = input<TApplicationDTO | null>(null);
 

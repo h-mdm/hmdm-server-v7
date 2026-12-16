@@ -46,12 +46,15 @@ export class ApplicationDialogService {
   openAddApplicationDialog(): void {
     const dialogRef = this.dialog.open(ApplicationDialog, { minWidth: '600px' });
     const instance = dialogRef.componentInstance;
+    // "Auto update" of the last save, used if the APK is saved as a new version
+    let autoUpdate = false;
 
     instance.saveTrigger$
       .pipe(
         takeUntil(dialogRef.beforeClosed()),
         switchMap((data) => {
           instance.isSaving.set(true);
+          autoUpdate = data.type === EApplicationType.APP && !!data.autoUpdate;
           return this.resolveAndSave(data, true).pipe(
             catchError(() => of<TSaveResult>({ outcome: 'cancelled' })),
             finalize(() => instance.isSaving.set(false)),
@@ -75,9 +78,16 @@ export class ApplicationDialogService {
           this.openSystemAppMessageDialog();
         }
 
-        const applicationId = 'applicationId' in res ? res.applicationId : res.id;
-        const versionId = 'applicationId' in res ? res.id : res.usedVersionId;
-        this.openSelectConfigurationDialog(applicationId, versionId);
+        if ('applicationId' in res) {
+          // A new version of an existing app: as in v5, choose configurations for this version
+          // (the application dialog would show and save the links of the previous version)
+          this.openSelectVersionConfigurationDialog(
+            res.id,
+            autoUpdate ? res.applicationId : undefined,
+          );
+        } else {
+          this.openSelectConfigurationDialog(res.id, res.usedVersionId);
+        }
       });
   }
 
@@ -217,6 +227,20 @@ export class ApplicationDialogService {
   openSelectConfigurationDialog(applicationId: number, versionId?: number): void {
     this.dialog
       .open(ApplicationConfigDialog, { data: { applicationId, versionId } })
+      .afterClosed()
+      .pipe(take(1), filter(Boolean))
+      .subscribe(() => {
+        this.applicationFacadeService.searchApplications();
+      });
+  }
+
+  // autoUpdateFromApplicationId: pre-select "Install" where the application is installed
+  private openSelectVersionConfigurationDialog(
+    versionId: number,
+    autoUpdateFromApplicationId?: number,
+  ): void {
+    this.dialog
+      .open(ApplicationConfigDialog, { data: { versionId, autoUpdateFromApplicationId } })
       .afterClosed()
       .pipe(take(1), filter(Boolean))
       .subscribe(() => {
