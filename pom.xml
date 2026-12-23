@@ -73,7 +73,7 @@
         <glassfish-jersey.version>3.1.11</glassfish-jersey.version>
         <guice-bridge.version>3.1.1</guice-bridge.version>
         
-        <lombok.version>1.18.46</lombok.version>
+        <lombok.version>1.18.48</lombok.version>
     </properties>
 
     <dependencies>
@@ -580,6 +580,14 @@
                     <source>${java.version}</source>
                     <target>${java.version}</target>
                     <encoding>UTF-8</encoding>
+                    <!-- JDK 23+ doesn't run annotation processors found on the classpath, so Lombok is set explicitly -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
 
